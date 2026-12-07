@@ -26,15 +26,32 @@ function App(){
  async function deleteNote(id){const{error}=await supabase.from('notes').delete().eq('id',id);if(error)return notify(error.message);setNotes(v=>v.filter(n=>n.id!==id));}
  async function runAi(mode, text=aiText, image=null, pdf=null){
   if(mode!=='photo'&&!text.trim()&&!pdf)return notify('Adiciona texto ou anexa um PDF.');
+  const apiKey=(import.meta.env.VITE_GEMINI_API_KEY||'').trim();
+  if(!apiKey)return notify('A chave Gemini não foi configurada no GitHub Actions.');
   setAiBusy(true);
   try{
-   const body={action:'generate',mode,text};
-   if(image){body.imageBase64=image.base64;body.mimeType=image.mimeType;}
-   if(pdf){body.pdfBase64=pdf.base64;body.mimeType='application/pdf';}
-   const{data,error}=await supabase.functions.invoke('sebenta-ai',{body});
-   if(error)throw new Error(data?.error||error.message||'Não foi possível contactar a IA.');
-   if(data?.error)throw new Error(data.error);
-   const output=data?.output?.trim();if(!output)throw new Error('A IA não devolveu uma resposta.');
+   const{data:quota,error:quotaError}=await supabase.rpc('consume_ai_generation');
+   if(quotaError)throw new Error('Não foi possível validar o limite gratuito: '+quotaError.message);
+   if(!quota?.allowed){setVipOpen(true);return;}
+   const prompts={
+    summary:'Analisa o material académico fornecido e cria um resumo completo, rigoroso e bem organizado em português. Usa títulos, conceitos-chave, explicações simples e exemplos quando forem úteis. Não inventes informação que não esteja no material.',
+    questions:'Com base no material fornecido, cria exactamente 10 perguntas de exame de nível universitário. Mistura perguntas de escolha múltipla, desenvolvimento e aplicação. No fim, apresenta o gabarito com respostas justificadas. Escreve em português.',
+    photo:'Resolve o exercício apresentado na imagem, passo a passo. Explica os conceitos e cálculos, mostra a resposta final e assinala qualquer parte ilegível em vez de adivinhar. Responde em português.',
+    correct:'Revê e corrige o texto fornecido em português, melhorando gramática, ortografia, pontuação, clareza e coerência sem alterar o sentido. Apresenta primeiro a versão corrigida e depois uma breve lista das principais alterações.',
+    format:'Organiza e formata o conteúdo fornecido como um trabalho académico universitário em português, com título, introdução, desenvolvimento por secções, conclusão e referências apenas quando existirem fontes reais no material. Não inventes citações ou referências.',
+    slides:'Transforma o conteúdo fornecido numa apresentação académica. Cria uma estrutura de 8 a 12 diapositivos, cada um com título e tópicos curtos, e acrescenta notas do apresentador quando necessário.'
+   };
+   const parts=[{text:(prompts[mode]||'Analisa o conteúdo e responde em português.')+'\n\nConteúdo do estudante:\n'+(text||'Analisa o ficheiro anexado.')}];
+   if(image)parts.push({inline_data:{mime_type:image.mimeType||'image/jpeg',data:image.base64}});
+   if(pdf)parts.push({inline_data:{mime_type:'application/pdf',data:pdf.base64}});
+   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(apiKey),{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.35,maxOutputTokens:8192}})
+   });
+   const result=await response.json();
+   if(!response.ok)throw new Error(result?.error?.message||'O Gemini não conseguiu processar o pedido ('+response.status+').');
+   const output=(result?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n').trim();
+   if(!output)throw new Error('O Gemini não devolveu uma resposta. Tenta novamente.');
    const labels={summary:'Resumo',questions:'10 Perguntas de Exame',photo:'Resolução por Foto',correct:'Correcção de Português',format:'Formatação Académica',slides:'Estrutura de Slides'};
    const title=(labels[mode]||'Material')+' — '+new Date().toLocaleDateString('pt-AO');
    const kind=['summary','questions','photo'].includes(mode)?'summary':'work';
@@ -68,7 +85,7 @@ function App(){
  }
  async function activateVip(e){
   e.preventDefault();if(!adminEmail.trim())return notify('Indica o e-mail do estudante.');setAdminBusy(true);
-  try{const{data,error}=await supabase.functions.invoke('sebenta-ai',{body:{action:'activate-vip',email:adminEmail.trim()}});if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);notify('VIP activado por 6 meses para '+adminEmail.trim()+'.');setAdminEmail('');}
+  try{const{data,error}=await supabase.rpc('admin_activate_vip',{p_email:adminEmail.trim()});if(error)throw new Error(error.message);if(!data?.success)throw new Error('Não foi possível activar o VIP.');notify('VIP activado por 6 meses para '+adminEmail.trim()+'.');setAdminEmail('');}
   catch(err){notify(err.message||'Não foi possível activar o VIP.');}finally{setAdminBusy(false);}
  }
  const isVip=!!profile?.is_vip&&(!profile.vip_expires_at||new Date(profile.vip_expires_at)>new Date());
