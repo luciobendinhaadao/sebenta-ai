@@ -1,0 +1,10 @@
+{
+  "name": "Sebenta.ai — O teu copiloto universitário",
+  "short_name": "Sebenta.ai",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f8f5",
+  "theme_color": "#123b32",
+  "lang": "pt-AO",
+  "description": "O teu copiloto universitário."
+}
