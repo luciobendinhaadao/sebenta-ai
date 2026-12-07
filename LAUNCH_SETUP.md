@@ -18,3 +18,6 @@ A função está publicada com verificação JWT activa e usa o utilizador auten
 
 ## Activação VIP
 A função SQL `public.admin_activate_vip(text)` foi criada no projecto Supabase. A migração correspondente está em `supabase/migrations/20261207183000_admin_activate_vip.sql`.
+
+
+Última revisão: interface de lançamento e gestão VIP integradas na branch `main`.
