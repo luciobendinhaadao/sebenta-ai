@@ -1,9 +1,6 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{createClient}from'@supabase/supabase-js';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-pdfjsLib.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
 import{BookOpen,NotebookPen,GraduationCap,LogOut,Plus,Sparkles,Trash2,CalendarDays,Check,LockKeyhole,Mail,User,ArrowRight,AlertCircle,Calculator,Clock3,FileText,Camera,Upload,FileQuestion,ShieldCheck}from'lucide-react';
 import'./style.css';
 
@@ -51,7 +48,7 @@ function App(){
   if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))return notify('Selecciona um ficheiro PDF.');
   if(file.size>35*1024*1024)return notify('O PDF deve ter no máximo 35 MB.');
   setPdfBusy(true);setPdfProgress('A preparar o PDF…');setPdfName(file.name);
-  try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=Math.min(pdf.numPages,30);let extracted='';
+  try{const pdfjsLib=await import('pdfjs-dist');const pdfWorkerUrl=(await import('pdfjs-dist/build/pdf.worker.min.mjs?url')).default;pdfjsLib.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=Math.min(pdf.numPages,30);let extracted='';
    for(let n=1;n<=pages;n++){setPdfProgress('A ler sebenta PDF… página '+n+' de '+pages);const page=await pdf.getPage(n);const content=await page.getTextContent();const line=content.items.map(item=>item.str||'').join(' ');const left=25000-extracted.length;if(left>0)extracted+=(extracted?'\n\n':'')+line.slice(0,left);if(extracted.length>=25000)break;}
    if(!extracted.trim())throw new Error('Não foi encontrado texto seleccionável. Se o PDF for digitalizado como imagem, usa Resolver por Foto.');
    setAiText(extracted.slice(0,25000));setPdfProgress('PDF lido: '+Math.min(pages,pdf.numPages)+' página(s), '+Math.min(25000,extracted.length).toLocaleString('pt-AO')+' caracteres.');notify('Texto extraído. Já podes gerar resumo ou perguntas.');
