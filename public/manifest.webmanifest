@@ -7,5 +7,13 @@
   "background_color": "#f7f8f5",
   "theme_color": "#123b32",
   "lang": "pt-AO",
-  "description": "O teu copiloto universitário."
+  "description": "O teu copiloto universitário.",
+  "icons": [
+    {
+      "src": "/sebenta-ai/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
