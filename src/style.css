@@ -61,3 +61,39 @@
  .toast{bottom:calc(82px + env(safe-area-inset-bottom))}
 }
 @media(max-width:360px){.mobile-nav button span{font-size:7px}.grade-pair{gap:4px}.grade-pair>div{padding:7px 5px}}
+
+
+/* Sebenta.ai — lançamento e ferramentas finais */
+.landing-shell{min-height:100vh;background:#f7f8f5;color:#20382b}
+.landing-nav{max-width:1180px;margin:auto;padding:22px 28px;display:flex;align-items:center;justify-content:space-between}
+.landing-login,.landing-secondary{border:1px solid #dfe8df;background:#fff;color:#315d45;border-radius:9px;padding:11px 15px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.landing-main{max-width:1180px;margin:auto;padding:22px 28px 40px}
+.landing-hero{min-height:390px;border-radius:22px;background:linear-gradient(120deg,#143b31,#235b43);color:white;display:grid;grid-template-columns:1.1fr .9fr;overflow:hidden;position:relative;padding:56px 6%}
+.landing-copy{position:relative;z-index:2;max-width:570px}.landing-copy .eyebrow{color:#d9b879}
+.landing-copy h1{font:800 clamp(38px,5vw,60px)/1.04 Manrope;margin:17px 0;color:white;letter-spacing:-2px}.landing-copy h1 span{color:#e5c48a}
+.landing-copy>p{max-width:510px;font-size:14px;line-height:1.8;color:#d9e5dc}
+.landing-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:25px}.landing-actions .primary{background:#e7c58b;color:#173c30}
+.landing-secondary{background:transparent;color:#fff;border-color:#ffffff55}.landing-free{display:block;margin-top:14px;color:#b8d0c0;font-size:10px}
+.landing-visual{position:relative;display:grid;place-items:center;min-height:270px}
+.landing-orbit{position:absolute;width:260px;height:260px;border:1px solid #ffffff2a;border-radius:50%;box-shadow:0 0 0 35px #ffffff08,0 0 0 70px #ffffff06}
+.landing-book{width:165px;height:180px;background:linear-gradient(145deg,#f8f0dd,#d8bd8b);color:#1b4936;border-radius:24px;box-shadow:0 25px 55px #061d1670;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;transform:rotate(-7deg)}
+.landing-book span{font:800 13px Manrope}.landing-chip{position:absolute;background:#fff;color:#345b43;padding:10px 13px;border-radius:10px;display:flex;align-items:center;gap:7px;font-size:10px;font-weight:700;box-shadow:0 12px 28px #071d1740}
+.chip-one{top:28px;right:0}.chip-two{bottom:24px;left:0}
+.landing-benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.landing-benefits article{background:#fff;border:1px solid #e9eee8;border-radius:13px;padding:20px}
+.benefit-icon{width:40px;height:40px;border-radius:11px;background:#eaf2eb;color:#3b7657;display:grid;place-items:center}
+.landing-benefits h3{font:700 13px Manrope;margin:13px 0 7px;color:#2b4936}
+.landing-benefits p,.landing-install p{font-size:10px;line-height:1.7;color:#839087;margin:0}
+.landing-install{margin-top:16px;background:#eef4ee;border:1px solid #e1ebe1;border-radius:12px;padding:16px 19px;display:flex;align-items:center;justify-content:space-between}
+.landing-install b{font:700 12px Manrope;color:#315b42}.landing-install span{color:#3e7654}
+.landing-footer{text-align:center;padding:18px;color:#95a198;font-size:9px}.auth-back{border:0;background:transparent;color:#4b795c;font-size:10px;font-weight:700;margin:0 0 15px;padding:0}
+.pdf-upload,.photo-upload{display:inline-flex!important;width:max-content;max-width:100%;border:1px solid #dce9df;border-radius:8px;padding:11px 13px;background:#f7faf7;margin:8px 0 12px!important}
+.pdf-upload input,.photo-upload input{display:none}.pdf-progress{background:#edf5ef;border-radius:8px;padding:10px 12px;color:#3e7654;font-size:9px;margin:0 0 8px}
+.pdf-progress i{display:block;height:3px;border-radius:5px;background:#4b966b;margin-top:8px;animation:pdfPulse 1s infinite alternate}
+@keyframes pdfPulse{from{opacity:.35;width:25%}to{opacity:1;width:100%}}
+.pdf-name{display:block;color:#7c8b80;font-size:9px;margin:0 0 8px}.ai-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}.ai-actions button{justify-content:center}
+.photo-tool{border-top:1px solid #edf0ec;margin-top:20px;padding-top:15px}.photo-tool h3{display:flex;align-items:center;gap:8px}
+.photo-preview{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:9px;margin-top:10px;background:#f5f6f3}
+.admin-panel{margin-top:15px;border-color:#dce9df}.admin-heading{display:flex;align-items:center;gap:10px;color:#34734e;margin-bottom:14px}
+.admin-heading h3{font:700 13px Manrope;margin:0;color:#2b4936}.admin-heading p{font-size:9px;color:#87948b;margin:4px 0 0}
+@media(max-width:760px){.landing-nav{padding:17px 15px}.landing-main{padding:10px 15px 28px}.landing-hero{grid-template-columns:1fr;padding:30px 22px 20px;min-height:0}.landing-copy h1{font-size:40px}.landing-copy>p{font-size:12px}.landing-visual{min-height:220px}.landing-book{width:125px;height:135px}.landing-orbit{width:190px;height:190px}.chip-one{right:0;top:15px}.chip-two{left:0;bottom:15px}.landing-benefits{grid-template-columns:1fr}.landing-benefits article{padding:16px}.ai-actions{grid-template-columns:1fr}.landing-login{padding:9px 10px;font-size:9px}}
