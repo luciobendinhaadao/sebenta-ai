@@ -14,8 +14,7 @@
     "vite": "latest",
     "react": "latest",
     "react-dom": "latest",
-    "lucide-react": "latest",
-    "pdfjs-dist": "6.5.438"
+    "lucide-react": "latest"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17",
