@@ -35,7 +35,7 @@ function App(){
    if(!quota?.allowed){setVipOpen(true);return;}
    const prompts={
     summary:'Analisa o material académico fornecido e cria um resumo completo, rigoroso e bem organizado em português. Usa títulos, conceitos-chave, explicações simples e exemplos quando forem úteis. Não inventes informação que não esteja no material.',
-    questions:'Com base no material fornecido, cria exactamente 10 perguntas de exame de nível universitário. Mistura perguntas de escolha múltipla, desenvolvimento e aplicação. No fim, apresenta o gabarito com respostas justificadas. Escreve em português.',
+    questions:'Lê primeiro todo o material fornecido, incluindo o PDF anexado. Cria EXACTAMENTE 10 perguntas de exame, numeradas de 1 a 10, todas DIFERENTES entre si e estritamente baseadas no documento. Não repitas enunciados, conceitos, exemplos nem perguntas reformuladas. Distribui as perguntas por diferentes capítulos/temas do documento e mistura escolha múltipla, verdadeiro/falso com justificação e desenvolvimento/aplicação. Cada pergunta deve ter a sua própria resposta correcta, específica e justificada; NUNCA uses a mesma resposta para perguntas diferentes, salvo quando o conteúdo realmente exigir e expliques porquê. Em escolha múltipla, varia a posição da opção correcta. No final, apresenta um gabarito numerado de 1 a 10, correspondendo exactamente às perguntas. Não inventes matéria ausente. Se o documento não tiver informação suficiente para 10 perguntas distintas, informa isso claramente em vez de repetir perguntas. Escreve em português.',
     photo:'Resolve o exercício apresentado na imagem, passo a passo. Explica os conceitos e cálculos, mostra a resposta final e assinala qualquer parte ilegível em vez de adivinhar. Responde em português.',
     correct:'Revê e corrige o texto fornecido em português, melhorando gramática, ortografia, pontuação, clareza e coerência sem alterar o sentido. Apresenta primeiro a versão corrigida e depois uma breve lista das principais alterações.',
     format:'Organiza e formata o conteúdo fornecido como um trabalho académico universitário em português, com título, introdução, desenvolvimento por secções, conclusão e referências apenas quando existirem fontes reais no material. Não inventes citações ou referências.',
@@ -46,7 +46,7 @@ function App(){
    if(pdf)parts.push({inline_data:{mime_type:'application/pdf',data:pdf.base64}});
    const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(apiKey),{
     method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:0.35,maxOutputTokens:8192}})
+    body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:mode==='questions'?0.75:0.35,maxOutputTokens:8192}})
    });
    const result=await response.json();
    if(!response.ok)throw new Error(result?.error?.message||'O Gemini não conseguiu processar o pedido ('+response.status+').');
