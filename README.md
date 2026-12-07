@@ -12,7 +12,7 @@ Executa npm run build. A pasta de publicação é dist.
 - Dashboard com resumo académico e próximas avaliações.
 - Gestão de cadeiras com média, assiduidade e datas de avaliação.
 - Adição de cadeiras durante a sessão.
-- Caderno inteligente ligado à API Google Gemini 2.5 Flash para resumos e quizzes de 10 perguntas.
+- Caderno inteligente ligado à API Google Gemini 3.5 Flash Lite para resumos e quizzes de 10 perguntas.
 - Ferramentas de correcção de português, formatação académica e criação de planos de slides com Gemini.
 - Chave API configurável no Perfil e guardada no localStorage do navegador.
 - Editor de trabalhos e atalhos para ferramentas académicas.
