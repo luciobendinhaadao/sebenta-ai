@@ -24,6 +24,10 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Generate iOS and PWA icons
+        run: |
+          npm install --no-save sharp
+          node scripts/generate-icons.mjs
       - name: Build
         run: npm run build
         env:

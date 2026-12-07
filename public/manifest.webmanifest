@@ -5,14 +5,20 @@
   "scope": "/sebenta-ai/",
   "display": "standalone",
   "background_color": "#f7f8f5",
-  "theme_color": "#123b32",
+  "theme_color": "#4F46E5",
   "lang": "pt-AO",
   "description": "O teu copiloto universitário.",
   "icons": [
     {
-      "src": "/sebenta-ai/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/sebenta-ai/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/sebenta-ai/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
