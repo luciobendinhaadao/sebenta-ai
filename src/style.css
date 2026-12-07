@@ -97,3 +97,19 @@
 .admin-panel{margin-top:15px;border-color:#dce9df}.admin-heading{display:flex;align-items:center;gap:10px;color:#34734e;margin-bottom:14px}
 .admin-heading h3{font:700 13px Manrope;margin:0;color:#2b4936}.admin-heading p{font-size:9px;color:#87948b;margin:4px 0 0}
 @media(max-width:760px){.landing-nav{padding:17px 15px}.landing-main{padding:10px 15px 28px}.landing-hero{grid-template-columns:1fr;padding:30px 22px 20px;min-height:0}.landing-copy h1{font-size:40px}.landing-copy>p{font-size:12px}.landing-visual{min-height:220px}.landing-book{width:125px;height:135px}.landing-orbit{width:190px;height:190px}.chip-one{right:0;top:15px}.chip-two{left:0;bottom:15px}.landing-benefits{grid-template-columns:1fr}.landing-benefits article{padding:16px}.ai-actions{grid-template-columns:1fr}.landing-login{padding:9px 10px;font-size:9px}}
+
+/* Caderno IA: sub-abas e ferramentas independentes */
+.notebook-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:6px;background:#edf2ed;border:1px solid #e3ebe3;border-radius:12px;margin:0 0 15px}
+.notebook-tabs button{min-width:0;border:0;border-radius:8px;background:transparent;color:#718078;padding:11px 8px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:10px;font-weight:700}
+.notebook-tabs button.active{background:#fff;color:#24583d;box-shadow:0 2px 8px #1c42200d}
+.notebook-tool{max-width:850px}
+.notebook-tool>h3{display:flex;align-items:center;gap:8px;margin:0 0 7px;font:700 14px Manrope;color:#2b4936}
+.notebook-tool>.muted-note{margin:0 0 12px}
+.notebook-tool .notes{margin-top:7px}
+.work-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.work-tool-icon{width:36px;height:36px;border-radius:10px;background:#eaf2eb;color:#3b7657;display:grid;place-items:center;margin-bottom:11px}
+.work-tool h3{font:700 14px Manrope;color:#2b4936;margin:0 0 6px}
+.work-tool .muted-note{min-height:48px}
+.work-input{min-height:125px;margin:9px 0}
+.saved-work-panel{margin-top:15px}
+@media(max-width:760px){.notebook-tabs{gap:4px;padding:4px}.notebook-tabs button{flex-direction:column;gap:4px;padding:9px 3px;font-size:8px}.work-tools-grid{grid-template-columns:1fr}.work-tool .muted-note{min-height:0}}
