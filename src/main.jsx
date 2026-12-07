@@ -44,7 +44,7 @@ function App(){
    const parts=[{text:(prompts[mode]||'Analisa o conteúdo e responde em português.')+'\n\nConteúdo do estudante:\n'+(text||'Analisa o ficheiro anexado.')}];
    if(image)parts.push({inline_data:{mime_type:image.mimeType||'image/jpeg',data:image.base64}});
    if(pdf)parts.push({inline_data:{mime_type:'application/pdf',data:pdf.base64}});
-   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{
+   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',{
     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
     body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:mode==='questions'?0.75:0.35,maxOutputTokens:8192}})
    });
