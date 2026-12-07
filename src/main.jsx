@@ -44,12 +44,12 @@ function App(){
    const parts=[{text:(prompts[mode]||'Analisa o conteúdo e responde em português.')+'\n\nConteúdo do estudante:\n'+(text||'Analisa o ficheiro anexado.')}];
    if(image)parts.push({inline_data:{mime_type:image.mimeType||'image/jpeg',data:image.base64}});
    if(pdf)parts.push({inline_data:{mime_type:'application/pdf',data:pdf.base64}});
-   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+   const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',{
     method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':apiKey},
     body:JSON.stringify({contents:[{role:'user',parts}],generationConfig:{temperature:mode==='questions'?0.75:0.35,maxOutputTokens:8192}})
    });
    const result=await response.json();
-   if(!response.ok)throw new Error(result?.error?.message||'O Gemini não conseguiu processar o pedido ('+response.status+').');
+   if(!response.ok){const apiError=result?.error||{};const reason=apiError?.details?.find(d=>d?.reason)?.reason||apiError?.status||'UNKNOWN';throw new Error('Gemini HTTP '+response.status+' · '+reason+' · '+(apiError.message||'Falha na autenticação ou no pedido.')+' Se o código for 401/ACCESS_TOKEN_TYPE_UNSUPPORTED, a chave AQ. foi rejeitada pelo serviço Google; não é um erro do PDF nem do prompt.');}
    const output=(result?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n').trim();
    if(!output)throw new Error('O Gemini não devolveu uma resposta. Tenta novamente.');
    const labels={summary:'Resumo',questions:'10 Perguntas de Exame',photo:'Resolução por Foto',correct:'Correcção de Português',format:'Formatação Académica',slides:'Estrutura de Slides'};
