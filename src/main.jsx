@@ -1,7 +1,10 @@
 import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{createClient}from'@supabase/supabase-js';
-import{BookOpen,NotebookPen,GraduationCap,LogOut,Plus,Sparkles,Trash2,CalendarDays,Check,LockKeyhole,Mail,User,ArrowRight,AlertCircle,Calculator,Clock3,FileText}from'lucide-react';
+import * as pdfjsLib from 'pdfjs-dist';
+import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+pdfjsLib.GlobalWorkerOptions.workerSrc=pdfWorkerUrl;
+import{BookOpen,NotebookPen,GraduationCap,LogOut,Plus,Sparkles,Trash2,CalendarDays,Check,LockKeyhole,Mail,User,ArrowRight,AlertCircle,Calculator,Clock3,FileText,Camera,Upload,FileQuestion,ShieldCheck}from'lucide-react';
 import'./style.css';
 
 const CONFIGURED_SUPABASE_URL=(import.meta.env.VITE_SUPABASE_URL||'').trim();
@@ -11,9 +14,9 @@ const supabase=SUPABASE_URL.startsWith('https://')&&SUPABASE_URL.endsWith('.supa
 const GEMINI_MODEL='gemini-3.5-flash-lite';
 const GEMINI_API_KEY=(import.meta.env.VITE_GEMINI_API_KEY||'').trim();
 function App(){
- const [session,setSession]=useState(null),[authMode,setAuthMode]=useState('login'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[fullName,setFullName]=useState(''),[authBusy,setAuthBusy]=useState(false),[authError,setAuthError]=useState('');
+ const [session,setSession]=useState(null),[authMode,setAuthMode]=useState('landing'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[fullName,setFullName]=useState(''),[authBusy,setAuthBusy]=useState(false),[authError,setAuthError]=useState('');
  const [page,setPage]=useState('dashboard'),[profile,setProfile]=useState(null),[subjects,setSubjects]=useState([]),[notes,setNotes]=useState([]),[loading,setLoading]=useState(true),[toast,setToast]=useState('');
- const [subjectName,setSubjectName]=useState(''),[subjectCode,setSubjectCode]=useState(''),[grade1,setGrade1]=useState(''),[grade2,setGrade2]=useState(''),[classesTotal,setClassesTotal]=useState(''),[classesMissed,setClassesMissed]=useState(''),[editingSubject,setEditingSubject]=useState(null),[subjectModal,setSubjectModal]=useState(false),[noteTitle,setNoteTitle]=useState(''),[noteContent,setNoteContent]=useState(''),[noteKind,setNoteKind]=useState('note'),[aiText,setAiText]=useState(''),[aiBusy,setAiBusy]=useState(false),[vipOpen,setVipOpen]=useState(false);
+ const [subjectName,setSubjectName]=useState(''),[subjectCode,setSubjectCode]=useState(''),[grade1,setGrade1]=useState(''),[grade2,setGrade2]=useState(''),[classesTotal,setClassesTotal]=useState(''),[classesMissed,setClassesMissed]=useState(''),[editingSubject,setEditingSubject]=useState(null),[subjectModal,setSubjectModal]=useState(false),[noteTitle,setNoteTitle]=useState(''),[noteContent,setNoteContent]=useState(''),[noteKind,setNoteKind]=useState('note'),[aiText,setAiText]=useState(''),[aiBusy,setAiBusy]=useState(false),[vipOpen,setVipOpen]=useState(false),[pdfBusy,setPdfBusy]=useState(false),[pdfProgress,setPdfProgress]=useState(''),[pdfName,setPdfName]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoPreview,setPhotoPreview]=useState(''),[adminEmail,setAdminEmail]=useState(''),[adminBusy,setAdminBusy]=useState(false);
  const notify=m=>{setToast(m);setTimeout(()=>setToast(''),3000)};
  useEffect(()=>{if(!supabase){setLoading(false);return;}supabase.auth.getSession().then(({data})=>{setSession(data.session);setLoading(false)});const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>{setSession(s);});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{if(session?.user)loadStudentData();else{setProfile(null);setSubjects([]);setNotes([])}},[session?.user?.id]);
@@ -26,7 +29,45 @@ function App(){
  async function deleteSubject(id){const{error}=await supabase.from('subjects').delete().eq('id',id);if(error)return notify(error.message);setSubjects(v=>v.filter(s=>s.id!==id));}
  async function saveNote(e){e.preventDefault();if(!noteTitle.trim()||!noteContent.trim())return;const{data,error}=await supabase.from('notes').insert({user_id:session.user.id,title:noteTitle.trim(),content:noteContent,kind:noteKind}).select().single();if(error)return notify(error.message);setNotes(v=>[data,...v]);setNoteTitle('');setNoteContent('');notify('Conteúdo guardado na tua conta.')}
  async function deleteNote(id){const{error}=await supabase.from('notes').delete().eq('id',id);if(error)return notify(error.message);setNotes(v=>v.filter(n=>n.id!==id));}
- async function generateSummary(){if(!aiText.trim())return notify('Cola primeiro os teus apontamentos.');if(!GEMINI_API_KEY)return notify('A ferramenta de IA ainda não está configurada. Contacta o suporte.');setAiBusy(true);try{const{data:usage,error:usageError}=await supabase.rpc('consume_ai_generation');if(usageError)throw new Error('Não foi possível validar o limite de IA. Executa o SQL de configuração no Supabase.');if(!usage?.allowed){setVipOpen(true);return;}const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+GEMINI_MODEL+':generateContent?key='+encodeURIComponent(GEMINI_API_KEY),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Resume os apontamentos em Português claro, com título, conceitos-chave, tópicos e conclusão. Não inventes factos.\n\n'+aiText}]}],generationConfig:{temperature:.3,maxOutputTokens:4096}})});const result=await response.json();if(!response.ok)throw new Error(result?.error?.message||'Erro na geração de IA.');const summary=result?.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('').trim();if(!summary)throw new Error('A IA não devolveu um resumo.');const title='Resumo — '+new Date().toLocaleDateString('pt-AO');const{data:saved,error:saveError}=await supabase.from('notes').insert({user_id:session.user.id,title,content:summary,kind:'summary'}).select().single();if(saveError)throw new Error('Resumo gerado, mas não foi possível guardá-lo: '+saveError.message);setNotes(v=>[saved,...v]);const{data:updatedProfile}=await supabase.from('profiles').select('*').eq('id',session.user.id).single();if(updatedProfile)setProfile(updatedProfile);setPage('notebook');notify('Resumo gerado e guardado na tua conta.');}catch(err){notify(err.message)}finally{setAiBusy(false)}}
+ async function runAi(mode, text=aiText, image=null){
+  if(mode!=='photo'&&!text.trim())return notify('Adiciona primeiro o texto ou PDF.');
+  setAiBusy(true);
+  try{
+   const body={action:'generate',mode,text};
+   if(image){body.imageBase64=image.base64;body.mimeType=image.mimeType;}
+   const{data,error}=await supabase.functions.invoke('sebenta-ai',{body});
+   if(error)throw new Error(data?.error||error.message||'Não foi possível contactar a IA.');
+   if(data?.error)throw new Error(data.error);
+   const output=data?.output?.trim();if(!output)throw new Error('A IA não devolveu uma resposta.');
+   const title=mode==='summary'?'Resumo — '+new Date().toLocaleDateString('pt-AO'):mode==='questions'?'10 Perguntas de Exame — '+new Date().toLocaleDateString('pt-AO'):'Resolução por Foto — '+new Date().toLocaleDateString('pt-AO');
+   const{data:saved,error:saveError}=await supabase.from('notes').insert({user_id:session.user.id,title,content:output,kind:'summary'}).select().single();
+   if(saveError)throw new Error('Resposta gerada, mas não foi possível guardá-la: '+saveError.message);
+   setNotes(v=>[saved,...v]);
+   const{data:updatedProfile}=await supabase.from('profiles').select('*').eq('id',session.user.id).single();if(updatedProfile)setProfile(updatedProfile);
+   setPage('notebook');notify(mode==='photo'?'Exercício resolvido e guardado.':mode==='questions'?'10 perguntas criadas e guardadas.':'Resumo gerado e guardado.');
+  }catch(err){notify(err.message||'Erro na geração de IA.');}finally{setAiBusy(false);setPhotoBusy(false);}
+ }
+ async function generateSummary(){return runAi('summary',aiText);}
+ async function generateQuestions(){return runAi('questions',aiText);}
+ async function readPdf(file){
+  if(!file)return;if(file.type!=='application/pdf'&&!file.name.toLowerCase().endsWith('.pdf'))return notify('Selecciona um ficheiro PDF.');
+  if(file.size>35*1024*1024)return notify('O PDF deve ter no máximo 35 MB.');
+  setPdfBusy(true);setPdfProgress('A preparar o PDF…');setPdfName(file.name);
+  try{const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const pages=Math.min(pdf.numPages,30);let extracted='';
+   for(let n=1;n<=pages;n++){setPdfProgress('A ler sebenta PDF… página '+n+' de '+pages);const page=await pdf.getPage(n);const content=await page.getTextContent();const line=content.items.map(item=>item.str||'').join(' ');const left=25000-extracted.length;if(left>0)extracted+=(extracted?'\n\n':'')+line.slice(0,left);if(extracted.length>=25000)break;}
+   if(!extracted.trim())throw new Error('Não foi encontrado texto seleccionável. Se o PDF for digitalizado como imagem, usa Resolver por Foto.');
+   setAiText(extracted.slice(0,25000));setPdfProgress('PDF lido: '+Math.min(pages,pdf.numPages)+' página(s), '+Math.min(25000,extracted.length).toLocaleString('pt-AO')+' caracteres.');notify('Texto extraído. Já podes gerar resumo ou perguntas.');
+  }catch(err){setPdfProgress('');notify(err.message||'Não foi possível ler o PDF.');}finally{setPdfBusy(false);}
+ }
+ async function resolvePhoto(file){
+  if(!file)return;if(!file.type.startsWith('image/'))return notify('Selecciona uma imagem.');if(file.size>6*1024*1024)return notify('A imagem deve ter no máximo 6 MB.');
+  setPhotoBusy(true);try{const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Não foi possível ler a imagem.'));reader.readAsDataURL(file);});setPhotoPreview(String(dataUrl));await runAi('photo','',{base64:String(dataUrl).split(',')[1],mimeType:file.type||'image/jpeg'});}catch(err){setPhotoBusy(false);notify(err.message||'Não foi possível processar a fotografia.');}
+ }
+ async function activateVip(e){
+  e.preventDefault();if(!adminEmail.trim())return notify('Indica o e-mail do estudante.');setAdminBusy(true);
+  try{const{data,error}=await supabase.functions.invoke('sebenta-ai',{body:{action:'activate-vip',email:adminEmail.trim()}});if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);notify('VIP activado por 6 meses para '+adminEmail.trim()+'.');setAdminEmail('');}
+  catch(err){notify(err.message||'Não foi possível activar o VIP.');}finally{setAdminBusy(false);}
+ }
  const isVip=!!profile?.is_vip&&(!profile.vip_expires_at||new Date(profile.vip_expires_at)>new Date());
  const graded=subjects.filter(s=>s.grade_1!==null&&s.grade_1!==undefined&&s.grade_2!==null&&s.grade_2!==undefined);const avg=graded.length?(graded.reduce((a,s)=>a+(Number(s.grade_1)+Number(s.grade_2))/2,0)/graded.length).toFixed(1):'—';
  const subjectAverage=s=>s.grade_1!==null&&s.grade_1!==undefined&&s.grade_2!==null&&s.grade_2!==undefined?(Number(s.grade_1)+Number(s.grade_2))/2:null;
