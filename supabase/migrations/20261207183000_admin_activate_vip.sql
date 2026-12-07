@@ -1,4 +1,4 @@
--- AdministraÃ§Ã£o segura do Passe VIP do Sebenta.ai
+-- Administração segura do Passe VIP do Sebenta.ai
 -- Executada no projecto Supabase gsudzeqzddctwmpkpcgn.
 create or replace function public.admin_activate_vip(p_email text)
 returns jsonb
