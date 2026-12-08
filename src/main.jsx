@@ -52,6 +52,22 @@ function App(){
  async function deleteSubject(id){const{error}=await supabase.from('subjects').delete().eq('id',id);if(error)return notify(error.message);setSubjects(v=>v.filter(s=>s.id!==id));}
  async function saveNote(e){e.preventDefault();if(!noteTitle.trim()||!noteContent.trim())return;const{data,error}=await supabase.from('notes').insert({user_id:session.user.id,title:noteTitle.trim(),content:noteContent,kind:noteKind}).select().single();if(error)return notify(error.message);setNotes(v=>[data,...v]);setNoteTitle('');setNoteContent('');notify('Conteúdo guardado na tua conta.')}
  async function deleteNote(id){const{error}=await supabase.from('notes').delete().eq('id',id);if(error)return notify(error.message);setNotes(v=>v.filter(n=>n.id!==id));}
+
+ async function downloadStudyPdf(){
+  const questions=currentQuestionSet,summary=currentSummaryDeck;if(!questions?.length&&!summary?.length)return notify('Este material ainda não tem estrutura para exportação PDF.');
+  try{
+   const doc=new jsPDF({unit:'mm',format:'a4'}),pages=questions||summary;
+   pages.forEach((item,index)=>{
+    if(index)doc.addPage();doc.setFillColor(79,70,229);doc.rect(0,0,210,3,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(99,102,241);doc.text('SEBENTA.AI  ·  MATERIAL DE ESTUDO',16,15);doc.setFontSize(9);doc.setTextColor(148,163,184);doc.text(String(index+1).padStart(2,'0')+' / '+String(pages.length).padStart(2,'0'),194,15,{align:'right'});
+    let y=31;doc.setFont('helvetica','bold');doc.setFontSize(19);doc.setTextColor(23,37,84);const heading=doc.splitTextToSize(questions?item.pergunta:item.titulo,176);doc.text(heading,16,y);y+=heading.length*8+9;doc.setFont('helvetica','normal');doc.setFontSize(12);doc.setTextColor(51,65,85);
+    if(questions){(item.opcoes.length?item.opcoes:[item.resposta]).forEach((v,i)=>{const lines=doc.splitTextToSize((item.opcoes.length?String.fromCharCode(65+i)+') ':'')+v,174);doc.text(lines,19,y);y+=lines.length*6+4;});if(item.resposta){y+=5;doc.setFont('helvetica','bold');doc.text('Resposta correcta',16,y);y+=7;doc.setFont('helvetica','normal');const lines=doc.splitTextToSize(item.resposta,176);doc.text(lines,16,y);y+=lines.length*6+5;}if(item.explicacao){doc.setFont('helvetica','bold');doc.text('Explicação',16,y);y+=7;doc.setFont('helvetica','normal');doc.text(doc.splitTextToSize(item.explicacao,176),16,y);}}
+    else{item.topicos.forEach(t=>{const lines=doc.splitTextToSize('• '+t,174);doc.text(lines,19,y);y+=lines.length*7+5;});}
+    doc.setFontSize(8);doc.setTextColor(148,163,184);doc.text('Sebenta.ai · Aprende com método',16,285);
+   });
+   const filename=(selectedNote.title||'material-de-estudo').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase();doc.save((filename||'material-de-estudo')+'-sebenta-ai.pdf');notify('PDF preparado para descarregar.');
+  }catch(err){notify('Não foi possível criar o PDF: '+(err?.message||'erro desconhecido'));}
+ }
+
  async function downloadPowerPoint(){
   if(!currentSlideDeck?.length)return notify('Não foi possível interpretar os diapositivos.');
   try{
@@ -80,8 +96,8 @@ function App(){
    if(quotaError)throw new Error('Não foi possível validar o limite gratuito: '+quotaError.message);
    if(!quota?.allowed){setVipOpen(true);return;}
    const prompts={
-    summary:'Analisa o material académico fornecido e cria um resumo completo, rigoroso e bem organizado em português. Usa títulos, conceitos-chave, explicações simples e exemplos quando forem úteis. Não inventes informação que não esteja no material.',
-    questions:'Lê primeiro todo o material fornecido, incluindo o PDF anexado. Cria EXACTAMENTE 10 perguntas de exame, numeradas de 1 a 10, todas DIFERENTES entre si e estritamente baseadas no documento. Não repitas enunciados, conceitos, exemplos nem perguntas reformuladas. Distribui as perguntas por diferentes capítulos/temas do documento e mistura escolha múltipla, verdadeiro/falso com justificação e desenvolvimento/aplicação. Cada pergunta deve ter a sua própria resposta correcta, específica e justificada; NUNCA uses a mesma resposta para perguntas diferentes, salvo quando o conteúdo realmente exigir e expliques porquê. Em escolha múltipla, varia a posição da opção correcta. No final, apresenta um gabarito numerado de 1 a 10, correspondendo exactamente às perguntas. Não inventes matéria ausente. Se o documento não tiver informação suficiente para 10 perguntas distintas, informa isso claramente em vez de repetir perguntas. Escreve em português.',
+    summary:'És um editor académico. Devolve APENAS JSON válido, sem Markdown, conversa, introduções nem dicas. Formato: {\"secoes\":[{\"titulo\":\"...\",\"topicos\":[\"...\",\"...\"]}]}. Cria entre 6 e 10 cartões/ secções ordenados pedagogicamente, cada um com 2 a 4 tópicos curtos, claros e úteis para estudar. Usa português de Angola/Portugal, preserva rigor científico, define conceitos importantes e não inventes informação fora do material. Sem texto fora do JSON.',
+    questions:'És um avaliador académico. Devolve APENAS JSON válido, sem Markdown, conversa ou texto antes/depois. Formato: {\"perguntas\":[{\"tipo\":\"escolha múltipla|desenvolvimento|verdadeiro/falso\",\"pergunta\":\"...\",\"opcoes\":[\"...\"],\"resposta_correta\":\"...\",\"explicacao\":\"...\"}]}. Cria exactamente 10 perguntas distintas e baseadas no material. Mistura tipos quando o conteúdo permitir. Para perguntas abertas, opcoes pode ser []. Cada pergunta deve ter resposta correcta e explicação próprias. Não repitas conceitos nem inventes factos. Usa português de Angola/Portugal.',
     photo:'Resolve o exercício apresentado na imagem, passo a passo. Explica os conceitos e cálculos, mostra a resposta final e assinala qualquer parte ilegível em vez de adivinhar. Responde em português.',
     correct:'Revê e corrige o texto fornecido em português, melhorando gramática, ortografia, pontuação, clareza e coerência sem alterar o sentido. Apresenta primeiro a versão corrigida e depois uma breve lista das principais alterações.',
     format:'Organiza e formata o conteúdo fornecido como um trabalho académico universitário em português, com título, introdução, desenvolvimento por secções, conclusão e referências apenas quando existirem fontes reais no material. Não inventes citações ou referências.',
@@ -98,7 +114,7 @@ function App(){
    if(!response.ok){const apiError=result?.error||{};const reason=apiError?.details?.find(d=>d?.reason)?.reason||apiError?.status||'UNKNOWN';throw new Error('Gemini HTTP '+response.status+' · '+reason+' · '+(apiError.message||'Falha na autenticação ou no pedido.')+' Se o código for 401/ACCESS_TOKEN_TYPE_UNSUPPORTED, a chave AQ. foi rejeitada pelo serviço Google; não é um erro do PDF nem do prompt.');}
    let output=(result?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('\n').trim();
    if(!output)throw new Error('O Gemini não devolveu uma resposta. Tenta novamente.');
-   if(mode==='slides'){const deck=parseSlideDeck(output);if(!deck||deck.length<8||deck.length>12||deck.some(s=>s.topicos.length<2||s.topicos.length>4))throw new Error('A IA não devolveu uma apresentação válida. Tenta gerar novamente.');output=JSON.stringify({slides:deck});}
+   if(mode==='slides'){const deck=parseSlideDeck(output);if(!deck||deck.length<8||deck.length>12||deck.some(s=>s.topicos.length<2||s.topicos.length>4))throw new Error('A IA não devolveu uma apresentação válida. Tenta gerar novamente.');output=JSON.stringify({slides:deck});}if(mode==='summary'){const deck=parseSummaryDeck(output);if(!deck||deck.length<4||deck.some(s=>s.topicos.length<1))throw new Error('A IA não devolveu um resumo estruturado válido. Tenta novamente.');output=JSON.stringify({secoes:deck});}if(mode==='questions'){const qs=parseQuestionSet(output);if(!qs||qs.length!==10||qs.some(q=>!q.resposta||!q.explicacao))throw new Error('A IA não devolveu as 10 perguntas estruturadas com respostas e explicações. Tenta novamente.');output=JSON.stringify({perguntas:qs});}
    const labels={summary:'Resumo',questions:'10 Perguntas de Exame',photo:'Resolução por Foto',correct:'Correcção de Português',format:'Formatação Académica',slides:'Apresentação Académica'};
    const title=(labels[mode]||'Material')+' — '+new Date().toLocaleDateString('pt-AO');
    const kind=['summary','questions','photo'].includes(mode)?'summary':'work';
