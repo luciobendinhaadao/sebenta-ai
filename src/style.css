@@ -317,3 +317,28 @@ footer{border-color:#e2e8f0;color:#94a3b8}
 
 /* Official Sebenta.ai identity */
 .brand-icon{background:#3B38D8!important}
+
+
+/* Correcções de compatibilidade iPhone Safari / PWA */
+html, body, #root {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+*, *::before, *::after { box-sizing: border-box; }
+input, textarea, select {
+  font-size: 16px !important;
+  max-width: 100%;
+}
+/* Cartões e contentores principais nunca excedem a largura do ecrã. */
+.panel, .stat, .subject-card, .hero, .promo, .auth-card,
+.modal, .notebook-tool, .work-tool, .saved-work-panel,
+.empty-state, .subject-toolbar, .dashboard-grid, .cards, .two-col {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+img, video, canvas, iframe { max-width: 100%; }
