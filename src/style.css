@@ -232,3 +232,17 @@ footer{border-color:#e2e8f0;color:#94a3b8}
 @media(prefers-reduced-motion:no-preference){.primary,.mobile-nav button{transition:all .18s ease}}
 
 .brand-icon img{width:100%;height:100%;display:block;object-fit:cover;border-radius:inherit}
+
+
+/* Leitura integral dos resultados de IA */
+.saved-note-body{min-width:0;flex:1}
+.saved-open{margin-top:5px;display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:8px 12px;font-size:10px}
+.result-backdrop{z-index:90;align-items:center}
+.result-modal{width:min(920px,100%);max-height:calc(100dvh - 28px);display:flex;flex-direction:column;padding:20px;overflow:hidden}
+.result-head{flex:0 0 auto;align-items:flex-start;gap:12px}
+.result-head>div{min-width:0}
+.result-head h2{font-size:18px;line-height:1.35;overflow-wrap:anywhere}
+.result-head small{display:block;color:#64748b;font-size:10px;margin-top:6px}
+.result-reader{min-height:100px;flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;font:14px/1.8 'DM Sans',-apple-system,BlinkMacSystemFont,sans-serif;color:#1e293b;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin:8px 0 14px}
+.result-modal .modal-actions{flex:0 0 auto;justify-content:flex-end}
+@media(max-width:760px){.result-modal{max-height:calc(100dvh - 18px);padding:15px;border-radius:18px}.result-head h2{font-size:16px}.result-reader{font-size:13px;line-height:1.75;padding:14px}.saved-open{min-height:36px}}
