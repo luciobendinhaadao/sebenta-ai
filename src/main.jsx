@@ -2,6 +2,7 @@ import React,{useEffect,useMemo,useState} from 'react';
 import{createRoot}from'react-dom/client';
 import{createClient}from'@supabase/supabase-js';
 import pptxgen from 'pptxgenjs';
+import { jsPDF } from 'jspdf';
 import{BookOpen,NotebookPen,GraduationCap,LogOut,Plus,Sparkles,Trash2,CalendarDays,Check,LockKeyhole,Mail,User,ArrowRight,AlertCircle,Calculator,Clock3,FileText,Camera,Upload,FileQuestion,ShieldCheck}from'lucide-react';
 import'./style.css';
 
@@ -17,12 +18,29 @@ function parseSlideDeck(raw){
   return slides.map((s,i)=>({titulo_slide:String(s.titulo_slide||('Diapositivo '+(i+1))),topicos:Array.isArray(s.topicos)?s.topicos.slice(0,4).map(String):[],nota_apresentador:String(s.nota_apresentador||'')}));
  } catch { return null; }
 }
+
+function parseStructured(raw){try{const clean=String(raw||'').replace(/^\\s*`{3}(?:json)?\\s*/i,'').replace(/\\s*`{3}$/,'').trim();return JSON.parse(clean);}catch{return null;}}
+function parseSummaryDeck(raw){
+ const data=parseStructured(raw),items=data?.secoes||data?.cartoes||data?.topicos;
+ if(Array.isArray(items)&&items.length)return items.map((x,i)=>({titulo:String(x.titulo||x.titulo_secao||'Ponto '+(i+1)),topicos:(Array.isArray(x.topicos)?x.topicos:Array.isArray(x.conteudo)?x.conteudo:[x.texto||'']).filter(Boolean).slice(0,4).map(String)}));
+ const text=String(raw||'').trim();if(!text||text.startsWith('{'))return null;
+ const chunks=text.split(/(?=^#{1,3}\\s|^\\d+[.)]\\s)/m).map(x=>x.trim()).filter(Boolean);
+ if(chunks.length<2)return null;
+ return chunks.map((chunk,i)=>{const rows=chunk.split('\\n').map(x=>x.replace(/^[-*•#\\d.)\\s]+/,'').trim()).filter(Boolean);return{titulo:rows.shift()||'Ponto '+(i+1),topicos:rows.length?rows.slice(0,4):[chunk.slice(0,350)]};});
+}
+function parseQuestionSet(raw){
+ const data=parseStructured(raw),items=data?.perguntas||data?.questoes;if(!Array.isArray(items)||!items.length)return null;
+ return items.map((q,i)=>({pergunta:String(q.pergunta||q.enunciado||'Pergunta '+(i+1)),opcoes:Array.isArray(q.opcoes)?q.opcoes.map(String):[],resposta:String(q.resposta_correta||q.resposta||q.gabarito||''),explicacao:String(q.explicacao||q.justificacao||''),tipo:String(q.tipo||'')})).filter(q=>q.pergunta);
+}
+
 function App(){
  const [session,setSession]=useState(null),[authMode,setAuthMode]=useState('landing'),[email,setEmail]=useState(''),[password,setPassword]=useState(''),[fullName,setFullName]=useState(''),[authBusy,setAuthBusy]=useState(false),[authError,setAuthError]=useState('');
  const [page,setPage]=useState('dashboard'),[profile,setProfile]=useState(null),[subjects,setSubjects]=useState([]),[notes,setNotes]=useState([]),[loading,setLoading]=useState(true),[toast,setToast]=useState('');
- const [subjectName,setSubjectName]=useState(''),[subjectCode,setSubjectCode]=useState(''),[grade1,setGrade1]=useState(''),[grade2,setGrade2]=useState(''),[classesTotal,setClassesTotal]=useState(''),[classesMissed,setClassesMissed]=useState(''),[editingSubject,setEditingSubject]=useState(null),[subjectModal,setSubjectModal]=useState(false),[noteTitle,setNoteTitle]=useState(''),[noteContent,setNoteContent]=useState(''),[noteKind,setNoteKind]=useState('note'),[aiText,setAiText]=useState(''),[aiBusy,setAiBusy]=useState(false),[vipOpen,setVipOpen]=useState(false),[pdfBusy,setPdfBusy]=useState(false),[pdfProgress,setPdfProgress]=useState(''),[pdfName,setPdfName]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoPreview,setPhotoPreview]=useState(''),[adminEmail,setAdminEmail]=useState(''),[adminBusy,setAdminBusy]=useState(false),[notebookTab,setNotebookTab]=useState('pdf'),[workCorrection,setWorkCorrection]=useState(''),[workFormat,setWorkFormat]=useState(''),[workSlides,setWorkSlides]=useState(''),[selectedPdfBase64,setSelectedPdfBase64]=useState(''),[selectedNote,setSelectedNote]=useState(null),[slideIndex,setSlideIndex]=useState(0),[showSpeakerNotes,setShowSpeakerNotes]=useState(false);
+ const [subjectName,setSubjectName]=useState(''),[subjectCode,setSubjectCode]=useState(''),[grade1,setGrade1]=useState(''),[grade2,setGrade2]=useState(''),[classesTotal,setClassesTotal]=useState(''),[classesMissed,setClassesMissed]=useState(''),[editingSubject,setEditingSubject]=useState(null),[subjectModal,setSubjectModal]=useState(false),[noteTitle,setNoteTitle]=useState(''),[noteContent,setNoteContent]=useState(''),[noteKind,setNoteKind]=useState('note'),[aiText,setAiText]=useState(''),[aiBusy,setAiBusy]=useState(false),[vipOpen,setVipOpen]=useState(false),[pdfBusy,setPdfBusy]=useState(false),[pdfProgress,setPdfProgress]=useState(''),[pdfName,setPdfName]=useState(''),[photoBusy,setPhotoBusy]=useState(false),[photoPreview,setPhotoPreview]=useState(''),[adminEmail,setAdminEmail]=useState(''),[adminBusy,setAdminBusy]=useState(false),[notebookTab,setNotebookTab]=useState('pdf'),[workCorrection,setWorkCorrection]=useState(''),[workFormat,setWorkFormat]=useState(''),[workSlides,setWorkSlides]=useState(''),[selectedPdfBase64,setSelectedPdfBase64]=useState(''),[selectedNote,setSelectedNote]=useState(null),[slideIndex,setSlideIndex]=useState(0),[showSpeakerNotes,setShowSpeakerNotes]=useState(false),[answerRevealed,setAnswerRevealed]=useState(false);
  const notify=m=>{setToast(m);setTimeout(()=>setToast(''),3000)};
  const currentSlideDeck=useMemo(()=>selectedNote?parseSlideDeck(selectedNote.content):null,[selectedNote]);
+ const currentSummaryDeck=useMemo(()=>selectedNote&&selectedNote.kind==='summary'?parseSummaryDeck(selectedNote.content):null,[selectedNote]);
+ const currentQuestionSet=useMemo(()=>selectedNote&&selectedNote.kind==='summary'?parseQuestionSet(selectedNote.content):null,[selectedNote]);
  useEffect(()=>{if(!supabase){setLoading(false);return;}supabase.auth.getSession().then(({data})=>{setSession(data.session);setLoading(false)});const{data:{subscription}}=supabase.auth.onAuthStateChange((_event,s)=>{setSession(s);});return()=>subscription.unsubscribe()},[]);
  useEffect(()=>{if(session?.user)loadStudentData();else{setProfile(null);setSubjects([]);setNotes([])}},[session?.user?.id]);
  async function loadStudentData(){setLoading(true);const uid=session.user.id;const[p,s,n]=await Promise.all([supabase.from('profiles').select('*').eq('id',uid).single(),supabase.from('subjects').select('*').eq('user_id',uid).order('created_at'),supabase.from('notes').select('*').eq('user_id',uid).order('updated_at',{ascending:false})]);if(p.error)notify('Não foi possível carregar o perfil. Confirma se executaste o SQL.');else setProfile(p.data);if(!s.error)setSubjects(s.data||[]);if(!n.error)setNotes(n.data||[]);setLoading(false)}
