@@ -120,7 +120,7 @@ function App(){
    const kind=['summary','questions','photo'].includes(mode)?'summary':'work';
    const{data:saved,error:saveError}=await supabase.from('notes').insert({user_id:session.user.id,title,content:output,kind}).select().single();
    if(saveError)throw new Error('Resposta gerada, mas não foi possível guardá-la: '+saveError.message);
-   setNotes(v=>[saved,...v]);setSelectedNote(saved);setSlideIndex(0);setShowSpeakerNotes(false);
+   setNotes(v=>[saved,...v]);setSelectedNote(saved);setSlideIndex(0);setShowSpeakerNotes(false);setAnswerRevealed(false);
    const{data:updatedProfile}=await supabase.from('profiles').select('*').eq('id',session.user.id).single();if(updatedProfile)setProfile(updatedProfile);
    if(kind==='work')setPage('works');else{setPage('notebook');setNotebookTab('saved');}
    notify(mode==='photo'?'Exercício resolvido e guardado.':mode==='questions'?'10 perguntas criadas e guardadas.':mode==='summary'?'Resumo gerado e guardado.':'Ferramenta concluída e resultado guardado.');
