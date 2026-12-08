@@ -357,3 +357,34 @@ img, video, canvas, iframe { max-width: 100%; }
 :root[data-theme="dark"] .subject-row,:root[data-theme="dark"] .agenda,:root[data-theme="dark"] .profile,:root[data-theme="dark"] .card-footer,:root[data-theme="dark"] footer{border-color:#2E2E38!important}:root[data-theme="dark"] .grade-pair>div,:root[data-theme="dark"] .date,:root[data-theme="dark"] .stat-icon,:root[data-theme="dark"] .brain,:root[data-theme="dark"] .track,:root[data-theme="dark"] .add-inline{background:#272730!important;border-color:#2E2E38!important;color:#c4c4cf}
 :root[data-theme="dark"] .hero p,:root[data-theme="dark"] .hero-tag{color:#c8c8d2}:root[data-theme="dark"] .backdrop{background:#050509c9}:root[data-theme="dark"] .slide-card,:root[data-theme="dark"] .slide-stage,:root[data-theme="dark"] .result-reader,:root[data-theme="dark"] .speaker-panel,:root[data-theme="dark"] .quiz-answer{background:#1C1C22!important;color:#F4F4F6!important;border-color:#2E2E38!important}
 :root[data-theme="dark"] input,:root[data-theme="dark"] textarea,:root[data-theme="dark"] select{background-color:#1C1C22;color:#F4F4F6;border-color:#2E2E38}:root[data-theme="dark"] input::placeholder,:root[data-theme="dark"] textarea::placeholder{color:#858590}:root[data-theme="dark"] .toast{background:#4F46E5;color:#fff}
+
+/* Audio Study — podcast player */
+.podcast-card{display:grid;gap:14px;padding:17px;margin:8px 0 16px;border:1px solid #e5e7f5;border-radius:18px;background:linear-gradient(145deg,#fff,#f8f8ff);box-shadow:0 8px 24px #1e1b4b0b}
+.podcast-top{display:flex;align-items:center;gap:13px;min-width:0}
+.podcast-art{width:66px;height:66px;flex:0 0 66px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;background:linear-gradient(145deg,#312e81,#6d28d9);box-shadow:0 8px 18px #4f46e52e}
+.podcast-art span{font-size:6px;font-weight:900;letter-spacing:1px}
+.podcast-copy{min-width:0}.podcast-eyebrow{font-size:8px;font-weight:900;letter-spacing:1px;color:#6d28d9}
+.podcast-copy h3{font:800 17px/1.2 Manrope,sans-serif;color:#172554;margin:5px 0}
+.podcast-copy p{font-size:10px;line-height:1.5;color:#64748b;margin:0}
+.podcast-generate{width:100%;min-height:43px;border:1px solid #c7d2fe;border-radius:11px;background:#eef2ff;color:#4338ca;font-size:11px;font-weight:800}
+.podcast-generate:disabled{opacity:.55;cursor:wait}
+.podcast-controls{display:flex;align-items:center;gap:12px;min-width:0}
+.podcast-play{width:42px;height:42px;flex:0 0 42px;border:0;border-radius:50%;background:#4f46e5;color:#fff;font-size:17px;font-weight:900;box-shadow:0 6px 14px #4f46e538}
+.podcast-timeline{flex:1;min-width:45px;display:grid;gap:6px}
+.podcast-progress{height:5px;border-radius:99px;background:#e5e7eb;overflow:hidden}
+.podcast-progress i{height:100%;display:block;border-radius:99px;background:linear-gradient(90deg,#4f46e5,#8b5cf6);transition:width .2s}
+.podcast-timeline small{font-size:8px;color:#64748b}
+.podcast-speed{display:flex;gap:3px}
+.podcast-speed button{border:1px solid #e5e7eb;border-radius:7px;background:#fff;color:#64748b;padding:6px 5px;font-size:8px;font-weight:800}
+.podcast-speed button.active{background:#eef2ff;color:#4f46e5;border-color:#c7d2fe}
+.podcast-script-preview{max-height:125px;overflow:auto;padding:11px 12px;border:1px solid #e5e7eb;border-radius:10px;background:#fff;color:#475569;font-size:10px;line-height:1.65;white-space:pre-wrap}
+.podcast-vip-row{display:grid;gap:6px}
+.podcast-download{width:100%;min-height:43px;display:flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;background:linear-gradient(100deg,#6d28d9,#4f46e5);color:#fff;font-size:10px;font-weight:900;box-shadow:0 7px 17px #6d28d932}
+.podcast-download span{font-size:16px;color:#f5d0fe}
+.podcast-vip-row small{text-align:center;color:#94a3b8;font-size:8px;line-height:1.4}
+:root[data-theme="dark"] .podcast-card{background:#1C1C22;border-color:#2E2E38}
+:root[data-theme="dark"] .podcast-copy h3{color:#F4F4F6}
+:root[data-theme="dark"] .podcast-copy p,:root[data-theme="dark"] .podcast-timeline small,:root[data-theme="dark"] .podcast-vip-row small{color:#A1A1AA}
+:root[data-theme="dark"] .podcast-generate,:root[data-theme="dark"] .podcast-speed button,:root[data-theme="dark"] .podcast-script-preview{background:#24242d;color:#F4F4F6;border-color:#383844}
+:root[data-theme="dark"] .podcast-progress{background:#383844}
+@media(max-width:520px){.podcast-card{padding:13px;border-radius:15px}.podcast-art{width:58px;height:58px;flex-basis:58px}.podcast-copy h3{font-size:15px}.podcast-controls{gap:8px}.podcast-speed{gap:2px}.podcast-speed button{padding:6px 4px;font-size:7px}}
