@@ -313,3 +313,7 @@ footer{border-color:#e2e8f0;color:#94a3b8}
  .notebook-tabs button{justify-content:center;padding:10px 6px;font-size:9px;gap:5px}
  .saved-note{padding:13px;border-radius:14px}
 }
+
+
+/* Official Sebenta.ai identity */
+.brand-icon{background:#3B38D8!important}
