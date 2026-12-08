@@ -11,6 +11,12 @@
   "theme_color": "#312e81",
   "icons": [
     {
+      "src": "/sebenta-ai/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
       "src": "/sebenta-ai/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
