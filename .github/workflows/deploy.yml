@@ -26,6 +26,13 @@ jobs:
           node-version: 20
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
+      - name: Install ImageMagick
+        run: sudo apt-get update && sudo apt-get install -y imagemagick
+      - name: Generate opaque PNG app icons
+        run: |
+          convert -background '#6D28D9' public/icon-source.svg -resize 180x180 -alpha remove -alpha off PNG24:public/apple-touch-icon.png
+          convert -background '#6D28D9' public/icon-source.svg -resize 512x512 -alpha remove -alpha off PNG24:public/icon-512.png
+          identify public/apple-touch-icon.png public/icon-512.png
       - name: Install dependencies
         run: npm install
       - name: Build application
