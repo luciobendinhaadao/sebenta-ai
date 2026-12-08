@@ -7,8 +7,8 @@
   "scope": "/sebenta-ai/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4f5f7",
-  "theme_color": "#312e81",
+  "background_color": "#6D28D9",
+  "theme_color": "#6D28D9",
   "icons": [
     {
       "src": "/sebenta-ai/apple-touch-icon.png",
@@ -17,9 +17,9 @@
       "purpose": "any"
     },
     {
-      "src": "/sebenta-ai/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "/sebenta-ai/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any"
     }
   ]
