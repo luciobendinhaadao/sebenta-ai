@@ -283,3 +283,32 @@ footer{border-color:#e2e8f0;color:#94a3b8}
  .slide-export-actions{display:grid;grid-template-columns:1fr 1.7fr}
  .slide-export-actions button{font-size:10px;padding:11px 8px}
 }
+
+/* Sistema visual comum para resumo, quiz e gestão académica */
+.study-card h3{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-.55px;line-height:1.18}
+.study-card ul{font-size:clamp(12px,1.5vw,16px);gap:clamp(9px,1.4vw,14px)}
+.quiz-card h3{max-width:88%;font-size:clamp(19px,2.8vw,30px)}
+.quiz-options{display:grid;gap:8px;margin:0;padding-left:22px;color:#334155;font-size:clamp(11px,1.35vw,15px);line-height:1.45}
+.quiz-options li::marker{color:#6366f1;font-weight:800}
+.quiz-answer{padding:14px 16px;border:1px solid #e0e7ff;background:#f8faff;border-radius:14px;color:#334155;font-size:12px;line-height:1.7}
+.quiz-answer b{display:block;color:#312e81;font-size:11px;margin:0 0 4px}
+.quiz-answer p{margin:0 0 10px;white-space:pre-wrap}
+.quiz-answer p:last-child{margin-bottom:0}
+.notebook-tabs{gap:8px;flex-wrap:wrap}
+.notebook-tabs button{border-radius:999px;transition:all .18s ease}
+.notebook-tabs button.active{background:#eef2ff;color:#4338ca;border-color:#c7d2fe;box-shadow:0 4px 12px #4338ca12}
+.saved-note{border:1px solid #e8eaf4;border-radius:16px;background:linear-gradient(145deg,#fff,#fafaff);padding:15px;box-shadow:0 7px 20px #1e1b4b08}
+.saved-note-body>b{font-family:Georgia,'Times New Roman',serif;font-size:15px;color:#172554}
+.saved-note-body>small{display:block;margin-top:5px}
+.subject-card{border:1px solid #e7e9f4;border-radius:18px;box-shadow:0 9px 24px #1e1b4b08;background:linear-gradient(150deg,#fff,#fafaff)}
+.subject-card h3{font-family:Georgia,'Times New Roman',serif;color:#172554}
+.notebook-tool,.work-tool,.saved-work-panel{border:1px solid #e7e9f4;box-shadow:0 8px 24px #1e1b4b08}
+@media(max-width:760px){
+ .study-card h3{font-size:clamp(20px,5vw,26px);max-width:86%}
+ .quiz-card h3{font-size:clamp(18px,4.7vw,23px)}
+ .quiz-options{font-size:11px;gap:6px}
+ .quiz-answer{font-size:11px;padding:12px}
+ .notebook-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .notebook-tabs button{justify-content:center;padding:10px 6px;font-size:9px;gap:5px}
+ .saved-note{padding:13px;border-radius:14px}
+}
