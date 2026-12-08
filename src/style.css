@@ -406,3 +406,57 @@ img, video, canvas, iframe { max-width: 100%; }
 :root[data-theme="dark"] .audio-studio-heading h3,:root[data-theme="dark"] .audio-source-grid label,:root[data-theme="dark"] .audio-topic-label,:root[data-theme="dark"] .audio-text-label{color:#F4F4F6}
 :root[data-theme="dark"] .audio-studio-heading p{color:#A1A1AA}
 @media(max-width:620px){.audio-source-grid{grid-template-columns:1fr}.audio-studio{padding:15px}.audio-studio-heading{align-items:flex-start}.audio-studio-icon{width:47px;height:47px;flex-basis:47px}}
+
+/* Correcções finais de contraste — Dark Mode na aba Cadeiras e navegação móvel */
+:root[data-theme="dark"] .grade-pair>div{
+  background:#252532!important;
+  border-color:#383846!important;
+}
+:root[data-theme="dark"] .grade-pair b{
+  color:#FFFFFF!important;
+  font-weight:800!important;
+}
+:root[data-theme="dark"] .grade-pair small{
+  color:#C4C4D4!important;
+}
+:root[data-theme="dark"] .subject-symbol{
+  background:#252532!important;
+  color:#818CF8!important;
+  border:1px solid #383846!important;
+}
+:root[data-theme="dark"] .subject-symbol svg{
+  color:#818CF8!important;
+  stroke:#818CF8!important;
+}
+:root[data-theme="dark"] .edit-subject{
+  background:#262630!important;
+  color:#F4F4F6!important;
+  border:1px solid #383846!important;
+  box-shadow:0 4px 12px #00000018;
+}
+:root[data-theme="dark"] .edit-subject:active{
+  background:#30303D!important;
+}
+@media(max-width:760px){
+  :root[data-theme="dark"] .mobile-nav{
+    background:#18181D!important;
+    border-top:1px solid #2A2A35!important;
+    box-shadow:0 -8px 24px #00000035!important;
+    backdrop-filter:blur(20px) saturate(150%);
+  }
+  :root[data-theme="dark"] .mobile-nav button{
+    background:transparent!important;
+    color:#9CA3AF!important;
+  }
+  :root[data-theme="dark"] .mobile-nav button svg{
+    color:#9CA3AF!important;
+    stroke:#9CA3AF!important;
+  }
+  :root[data-theme="dark"] .mobile-nav button.active{
+    color:#818CF8!important;
+  }
+  :root[data-theme="dark"] .mobile-nav button.active svg{
+    color:#818CF8!important;
+    stroke:#818CF8!important;
+  }
+}
