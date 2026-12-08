@@ -3,7 +3,7 @@ import{createRoot}from'react-dom/client';
 import{createClient}from'@supabase/supabase-js';
 import pptxgen from 'pptxgenjs';
 import { jsPDF } from 'jspdf';
-import{BookOpen,NotebookPen,GraduationCap,LogOut,Plus,Sparkles,Trash2,CalendarDays,Check,LockKeyhole,Mail,User,ArrowRight,AlertCircle,Calculator,Clock3,FileText,Camera,Upload,FileQuestion,ShieldCheck,Sun,Moon}from'lucide-react';
+import{BookOpen,NotebookPen,GraduationCap,LogOut,Plus,Sparkles,Trash2,CalendarDays,Check,LockKeyhole,Mail,User,ArrowRight,AlertCircle,Calculator,Clock3,FileText,Camera,Upload,FileQuestion,ShieldCheck,Sun,Moon,Headphones}from'lucide-react';
 import'./style.css';
 
 const CONFIGURED_SUPABASE_URL=(import.meta.env.VITE_SUPABASE_URL||'').trim();
@@ -49,7 +49,7 @@ function App(){
   useEffect(()=>()=>{if('speechSynthesis'in window)window.speechSynthesis.cancel();},[]);
  function playStudyAudio(){if(!audioScript)return;if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window))return notify(language==='en'?'Speech is not supported by this browser.':'Este navegador não suporta síntese de voz.');if(window.speechSynthesis.paused){window.speechSynthesis.resume();setAudioPlaying(true);return;}if(audioPlaying){window.speechSynthesis.pause();setAudioPlaying(false);return;}window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(audioScript);utterance.lang=language==='en'?'en-US':'pt-PT';utterance.rate=audioRate;utterance.onstart=()=>setAudioPlaying(true);utterance.onboundary=e=>{if(e.charIndex>=0)setAudioProgress(Math.min(99,Math.round(e.charIndex/audioScript.length*100)));};utterance.onend=()=>{setAudioPlaying(false);setAudioProgress(100);};utterance.onerror=()=>{setAudioPlaying(false);notify(language==='en'?'Audio playback could not be completed.':'Não foi possível concluir a reprodução do áudio.');};window.speechSynthesis.speak(utterance);}
  function changeAudioRate(rate){setAudioRate(rate);if(audioPlaying){window.speechSynthesis.cancel();setAudioPlaying(false);setAudioProgress(0);}}
- async function generatePodcastScript(){const chosen=notes.find(n=>n.id===audioSourceNoteId);const material=audioInputText.trim()||chosen?.content||audioTopic.trim();if(!material)return notify(language==='en'?'Choose saved material or enter a topic/text first.':'Escolhe um material guardado ou introduz primeiro um tema/texto.');stopStudyAudio();setAudioScript('');await runAi('podcast',material);}
+ async function generatePodcastScript(){const chosen=notes.find(n=>n.id===audioSourceNoteId);const material=audioInputText.trim()||chosen?.content||audioTopic.trim()||subjects.find(x=>x.id===audioSubjectId)?.name||'';if(!material)return notify(language==='en'?'Choose saved material or enter a topic/text first.':'Escolhe um material guardado ou introduz primeiro um tema/texto.');stopStudyAudio();setAudioScript('');await runAi('podcast',material);}
  function downloadPodcastMp3(){notify(language==='en'?'Native browser speech cannot create an MP3 file.':'A voz nativa do navegador não consegue criar um ficheiro MP3.');}
  const notify=m=>{setToast(m);setTimeout(()=>setToast(''),3000)};
  const currentSlideDeck=useMemo(()=>selectedNote?parseSlideDeck(selectedNote.content):null,[selectedNote]);
